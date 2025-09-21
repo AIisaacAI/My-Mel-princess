@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Flor para My Mel</title>
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(120deg, #ffd1dc, #ffe4e1);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #fff;
+            position: relative;
+        }
+
+        .container {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .flower-container {
+            position: relative;
+            width: 260px;
+            height: 340px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .flower-svg, .flower-petals-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .flower-petals-svg {
+            opacity: 0;
+            transform: scale(0.5);
+            animation: appear 2.5s ease forwards;
+            transition: transform 0.1s ease-out, filter 0.3s ease;
+            filter: drop-shadow(0 0 5px #fff);
+        }
+
+        .flower-petals-svg:hover {
+            filter: drop-shadow(0 0 15px #fff);
+        }
+
+        @keyframes appear {
+            0% { opacity: 0; transform: scale(0.5);}
+            100% { opacity: 1; transform: scale(1);}
+        }
+
+        .petal {
+            transform-origin: 130px 130px;
+            animation: grow 2s ease-out forwards;
+            opacity: 0;
+            fill: #ffd88c;
+            stroke: #ffc107;
+            stroke-width: 1;
+        }
+
+        .petal:nth-child(1){ animation-delay:0.3s; transform:rotate(0deg);}
+        .petal:nth-child(2){ animation-delay:0.5s; transform:rotate(45deg);}
+        .petal:nth-child(3){ animation-delay:0.7s; transform:rotate(90deg);}
+        .petal:nth-child(4){ animation-delay:0.9s; transform:rotate(135deg);}
+        .petal:nth-child(5){ animation-delay:1.1s; transform:rotate(180deg);}
+        .petal:nth-child(6){ animation-delay:1.3s; transform:rotate(225deg);}
+        .petal:nth-child(7){ animation-delay:1.5s; transform:rotate(270deg);}
+        .petal:nth-child(8){ animation-delay:1.7s; transform:rotate(315deg);}
+
+        @keyframes grow {
+            0% { transform: scale(0) rotate(var(--angle)); opacity: 0; }
+            100% { transform: scale(1) rotate(var(--angle)); opacity: 1; }
+        }
+
+        .center { fill: #ffca28; stroke: #ffb300; stroke-width: 2; }
+
+        .dedicatoria {
+            opacity: 0;
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff6f91;
+            animation: fadeIn 2s ease forwards;
+            animation-delay: 3s;
+            text-shadow: 0 0 5px #fff;
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* Botón menú superior */
+        .menu-flor {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            user-select: none;
+            z-index: 100;
+        }
+
+        .menu-flor:active { transform: scale(0.8) rotate(20deg); }
+
+        .menu-opciones {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            z-index: 100;
+        }
+
+        .menu-opciones.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .menu-opciones a {
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+
+        .menu-opciones a:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+        }
+
+        /* Contenedor y burbujas de besos */
+        .muak-bubble-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .muak-bubble {
+            position: absolute;
+            color: #ff6f91;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            padding: 10px 15px;
+            font-size: 1.5rem;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            animation: float 10s infinite;
+            pointer-events: auto;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .muak-bubble.popped {
+            transform: scale(1.2);
+            opacity: 0;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(-20px) scale(1.1); }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* Mensajes de explosión */
+        .explosion-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            color: #ff6f91;
+            text-shadow: 0 0 15px #fff, 0 0 25px #ffc107;
+            opacity: 0;
+            transition: opacity 1s ease-out;
+            z-index: 100;
+            pointer-events: none;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .explosion-message.show {
+            opacity: 1;
+        }
+
+        .explosion-message p {
+            margin: 0;
+            padding: 0;
+        }
+
+        .message-below {
+            font-size: 0.8em;
+            margin-top: 10px;
+            color: #ee9ca7;
+            text-shadow: none;
+        }
+
+        /* Efecto de brillos (Ajustado) */
+        .sparkle {
+            position: absolute;
+            background-color: #ffe4e1;
+            border-radius: 50%;
+            opacity: 0;
+            animation: disperse 0.8s forwards ease-out;
+            box-shadow: 0 0 8px #fff, 0 0 15px #ffe4e1;
+            z-index: 99;
+        }
+
+        @keyframes disperse {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(0) translate(var(--x), var(--y)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="popSound_flower" src="https://assets.mixkit.co/sfx/preview/mixkit-small-pop-2060.mp3" preload="auto"></audio>
+    <audio id="popSound_bubble" src="https://assets.mixkit.co/sfx/preview/mixkit-small-bubble-pop-2066.mp3" preload="auto"></audio>
+    <audio id="finalSound" src="https://assets.mixkit.co/sfx/preview/mixkit-positive-notification-bell-933.mp3" preload="auto"></audio>
+
+    <div class="menu-flor" id="btnFlor">🌼</div>
+    <div class="menu-opciones" id="opciones">
+        <a href="https://www.instagram.com/pineapple_jam87?igsh=eXdqc2dmcHl0YzE0&utm_source=qr" target="_blank">🌸 Ir a Instagram</a>
+        <a href="https://techyeventos.my.canva.site/te-amo?fbclid=PAdGRleAM88utleHRuA2FlbQIxMQABp2JjEgF7jI598RUFF-g9stafnqDFXCBbFFypYOudqZS1ak9dbDrUYYgszeE1_aem_c3nBUr8MZsi6968CeZDl8Q" target="_blank">📖 Ir a Libro</a>
+    </div>
+
+    <div class="container">
+        <div class="flower-container">
+            <svg class="flower-svg" viewBox="0 0 260 340" role="img" aria-label="Tallo de la flor">
+                <rect x="124" y="160" width="12" height="140" rx="6" fill="#2b7a3a" />
+            </svg>
+            <svg class="flower-petals-svg" viewBox="0 0 260 340" role="img" aria-label="Pétalos de flor">
+                <ellipse class="petal" cx="130" cy="40" rx="36" ry="64" style="--angle:0deg" />
+                <ellipse class="petal" cx="130" cy="40" rx="36" ry="64" style="--angle:45deg" />
+                <ellipse class="petal" cx="130" cy="40" rx="36" ry="64" style="--angle:90deg" />
+                <ellipse class="petal" cx="130" cy="40" rx="36" ry="64" style="--angle:135deg" />
+                <ellipse class="petal" cx="130" cy="40" rx="36" ry="64" style="--angle:180deg" />
+                <ellipse class="petal" cx="130" cy="40" rx="36" ry="64" style="--angle:225deg" />
+                <ellipse class="petal" cx="130" cy="40" rx="36" ry="64" style="--angle:270deg" />
+                <ellipse class="petal" cx="130" cy="40" rx="36" ry="64" style="--angle:315deg" />
+                <circle class="center" cx="130" cy="130" r="36" />
+            </svg>
+        </div>
+        <div class="dedicatoria">Para la princesa más linda, My Mel 💛🌼</div>
+    </div>
+
+    <div class="muak-bubble-container" id="bubbleContainer"></div>
+
+    <div class="explosion-message" id="explosionMessage">
+        <p>TE AMO PRINCESA,</p>
+        <p>TOMA MUCHOS BESITOS</p>
+        <div class="message-below">Aprieta los globos de besitos!</div>
+    </div>
+
+    <script>
+        const btnFlor = document.getElementById('btnFlor');
+        const opciones = document.getElementById('opciones');
+        const flowerPetals = document.querySelector('.flower-petals-svg');
+        const explosionMessage = document.getElementById('explosionMessage');
+        const bubbleContainer = document.getElementById('bubbleContainer');
+        
+        const popSound_flower = document.getElementById('popSound_flower');
+        const popSound_bubble = document.getElementById('popSound_bubble');
+        const finalSound = document.getElementById('finalSound');
+
+        let clickCount = 0;
+        const MAX_CLICKS = 15;
+        let currentScale = 1;
+
+        // Menú superior derecho
+        btnFlor.addEventListener('click', () => {
+            opciones.classList.toggle('show');
+            btnFlor.animate(
+                [
+                    { transform: 'rotate(0deg) scale(1)' },
+                    { transform: 'rotate(25deg) scale(0.9)' },
+                    { transform: 'rotate(0deg) scale(1)' }
+                ],
+                { duration: 400, easing: 'ease-in-out' }
+            );
+        });
+
+        // Flor central se hace más grande con cada clic
+        flowerPetals.addEventListener('click', () => {
+            popSound_flower.currentTime = 0;
+            popSound_flower.play();
+            
+            if (clickCount < MAX_CLICKS - 1) {
+                clickCount++;
+                currentScale += 0.05;
+                
+                flowerPetals.animate(
+                    [
+                        { transform: `scale(${currentScale - 0.05})`, filter: 'drop-shadow(0 0 5px #fff)' },
+                        { transform: `scale(${currentScale})`, filter: 'drop-shadow(0 0 15px #fff)' }
+                    ],
+                    {
+                        duration: 150,
+                        easing: 'ease-out',
+                        fill: 'forwards'
+                    }
+                );
+            } else if (clickCount === MAX_CLICKS - 1) {
+                clickCount++;
+                currentScale += 0.05;
+                flowerPetals.animate(
+                    [
+                        { transform: `scale(${currentScale - 0.05})`, filter: 'drop-shadow(0 0 5px #fff)' },
+                        { transform: `scale(${currentScale})`, filter: 'drop-shadow(0 0 15px #fff)' }
+                    ],
+                    {
+                        duration: 150,
+                        easing: 'ease-out',
+                        fill: 'forwards'
+                    }
+                );
+                triggerExplosion();
+            }
+        });
+
+        function triggerExplosion() {
+            flowerPetals.style.opacity = 0;
+            flowerPetals.style.pointerEvents = 'none';
+
+            explosionMessage.classList.add('show');
+            
+            createMuakBubbles();
+        }
+
+        function createMuakBubbles() {
+            const numBubbles = 10;
+            const flowerRect = flowerPetals.getBoundingClientRect();
+
+            for (let i = 0; i < numBubbles; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('muak-bubble');
+                bubble.textContent = 'muak';
+                
+                let randomX, randomY;
+                let isOverlapping = true;
+                while (isOverlapping) {
+                    randomX = Math.random() * (window.innerWidth - 100);
+                    randomY = Math.random() * (window.innerHeight - 100);
+
+                    const padding = 70; 
+                    const isBelowFlower = randomY > flowerRect.bottom + padding;
+                    const isAboveFlower = randomY < flowerRect.top - padding;
+                    const isLeftOfFlower = randomX < flowerRect.left - padding;
+                    const isRightOfFlower = randomX > flowerRect.right + padding;
+
+                    if (isAboveFlower || isBelowFlower || isLeftOfFlower || isRightOfFlower) {
+                         if (!((randomY >= flowerRect.top && randomY <= flowerRect.bottom) && (randomX >= flowerRect.left && randomX <= flowerRect.right))) {
+                           isOverlapping = false;
+                        }
+                    }
+                }
+                
+                bubble.style.top = `${randomY}px`;
+                bubble.style.left = `${randomX}px`;
+                
+                bubbleContainer.appendChild(bubble);
+
+                bubble.addEventListener('click', () => {
+                    popSound_bubble.currentTime = 0;
+                    popSound_bubble.play();
+                    
+                    bubble.classList.add('popped');
+                    createSparkles(bubble.getBoundingClientRect().left, bubble.getBoundingClientRect().top);
+
+                    setTimeout(() => {
+                        bubble.remove();
+                        if (bubbleContainer.children.length === 0) {
+                            finalCelebration();
+                        }
+                    }, 200);
+                });
+            }
+        }
+        
+        function createSparkles(x, y) {
+            for (let i = 0; i < 20; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                sparkle.style.width = Math.random() * 8 + 6 + 'px';
+                sparkle.style.height = sparkle.style.width;
+                sparkle.style.left = `${x}px`;
+                sparkle.style.top = `${y}px`;
+
+                const angle = Math.random() * 2 * Math.PI;
+                const distance = Math.random() * 70 + 30;
+                const finalX = Math.cos(angle) * distance;
+                const finalY = Math.sin(angle) * distance;
+
+                sparkle.style.setProperty('--x', `${finalX}px`);
+                sparkle.style.setProperty('--y', `${finalY}px`);
+
+                sparkle.style.animationDelay = Math.random() * 0.2 + 's';
+                document.body.appendChild(sparkle);
+
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+
+        function finalCelebration() {
+            finalSound.play();
+            setTimeout(() => {
+                window.location.reload();
+            }, 3000);
+        }
+
+        window.addEventListener('load', () => {
+            popSound_flower.preload = 'auto';
+            popSound_bubble.preload = 'auto';
+            finalSound.preload = 'auto';
+        });
+    </script>
+
+</body>
+</html>
